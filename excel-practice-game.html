@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Excel Practice Game | Excel Abhyas</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/favicon.png">
 <meta name="description" content="Play a free Excel office game: 8 levels of real tasks, from SUM to VLOOKUP. Get promoted from Intern to Excel Manager.">
 <link rel="canonical" href="https://excelabhyas.github.io/excel-practice-game.html">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -356,6 +359,9 @@ a.btn{display:inline-block;border:1px solid var(--line);border-radius:4px;paddin
 .asv{display:flex;gap:8px;align-items:center;padding:6px 12px;font-size:12px}.asv[hidden]{display:none}.asv select{flex:1;min-width:0;background:#fff;color:#14231b;border-radius:8px;padding:5px;font:inherit}
 .viva{background:linear-gradient(160deg,var(--panel),var(--soft));border:2px solid #38d6ff;margin-bottom:14px}.ivtop{display:flex;gap:10px;align-items:center;margin-top:8px}.ivq{font-size:1.15rem;font-weight:600}
 #ivrun[hidden]{display:none}
+.astune{display:flex;gap:8px;align-items:center;padding:0 12px 6px;font-size:12px}.astune[hidden]{display:none}.astune label{flex:1;min-width:0;display:flex;gap:4px;align-items:center}.astune input{width:100%;min-width:0}
+.intro{line-height:1.6;margin:8px 0}
+.sdots{display:flex;gap:6px;margin:8px 0}.sdots span{flex:1;max-width:46px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:4px 0;font-size:18px;line-height:1.3;background:var(--panel)}.sdots span.on{background:#ffe9a8;border-color:#e0a21c;color:#14231b}.sdots small{display:block;font-size:10px;opacity:.7}
 </style>
 <style>body{margin:0;font-family:Inter,system-ui,sans-serif;line-height:1.6}.pg{max-width:760px;margin:0 auto;padding:16px}.phead{background:var(--hero);color:#fff;border-radius:16px;padding:20px}.phead a{color:#ffd75e}.phead h1{margin:8px 0;line-height:1.25}.card{margin-top:14px}.pg button{font:inherit}.qb{display:grid;gap:6px}.qb button{text-align:left}.ok{outline:3px solid #1f9d55}.no{outline:3px solid #c0392b}</style>
 </head>
@@ -401,7 +407,7 @@ function makeEngine(grid){
       if(t.t==='num'||t.t==='str')return{k:'lit',v:t.v};
       if(t.t==='ref'){if(isOp(':')){p++;const u=tok[p++];if(!u||u.t!=='ref')err('#SYNTAX!');return{k:'range',a:t.v,b:u.v}}return{k:'ref',v:t.v}}
       if(t.t==='name'){if(t.v==='TRUE'||t.v==='FALSE')return{k:'lit',v:t.v==='TRUE'};
-        if(!isOp('('))err('#NAME?');p++;const args=[];
+        if(!isOp('('))return{k:'var',v:t.v};p++;const args=[];
         if(!isOp(')')){do{args.push(cmp())}while(isOp(',')&&++p)}
         eat(')');return{k:'fn',n:t.v,args}}
       if(t.v==='('){const a=cmp();eat(')');return a}
@@ -433,7 +439,32 @@ function makeEngine(grid){
   const pick=(r,keep)=>{const v=flat(r);if(v.length!==keep.length)err('#VALUE!');return v.filter((x,i)=>keep[i]&&typeof x==='number')};
   const exact=(list,x)=>list.findIndex(v=>eq(v,x));
   const dt=v=>new Date(Date.UTC(1899,11,30)+Math.floor(num(v))*864e5);
+  let env={};
+  const dims=v=>v&&v.rows?[v.rows.length,v.rows[0].length]:[1,1];
+  function ew(a,b,f){
+    if(!(a&&a.rows)&&!(b&&b.rows))return f(a,b);
+    const [r1,c1]=dims(a),[r2,c2]=dims(b),R=Math.max(r1,r2),C=Math.max(c1,c2);
+    if((r1!==R&&r1!==1)||(r2!==R&&r2!==1)||(c1!==C&&c1!==1)||(c2!==C&&c2!==1))err('#N/A');
+    const g=(v,i,j)=>v&&v.rows?v.rows[v.rows.length===1?0:i][v.rows[0].length===1?0:j]:v;
+    const rows=[];for(let i=0;i<R;i++){const row=[];for(let j=0;j<C;j++)row.push(f(g(a,i,j),g(b,i,j)));rows.push(row)}
+    return {rows};
+  }
+  const rowsOf=v=>v&&v.rows?v.rows:[[v]];
+  const addr=(c,r)=>String.fromCharCode(65+c)+r;
+  const cmpv=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).toLowerCase()<String(b).toLowerCase()?-1:String(a).toLowerCase()>String(b).toLowerCase()?1:0;
   const F={
+    ROWS:a=>rowsOf(a[0]).length,COLUMNS:a=>rowsOf(a[0])[0].length,
+    SEARCH:a=>{const i=str(a[1]).toLowerCase().indexOf(str(a[0]).toLowerCase(),(a.length>2?num(a[2]):1)-1);if(i<0)err('#VALUE!');return i+1},
+    PMT:a=>{const r=num(a[0]),n=num(a[1]),pv=num(a[2]),fv=a.length>3?num(a[3]):0;if(!n)err('#NUM!');if(r===0)return -(pv+fv)/n;const k=(1+r)**n;return -(r*(pv*k+fv))/(k-1)},
+    SEQUENCE:a=>{const R=num(a[0]),C=a.length>1?num(a[1]):1,s=a.length>2?num(a[2]):1,t=a.length>3?num(a[3]):1;if(R<1||C<1||R*C>2000)err('#VALUE!');const rows=[];let v=s;for(let i=0;i<R;i++){const row=[];for(let j=0;j<C;j++){row.push(v);v+=t}rows.push(row)}return {rows}},
+    FILTER:a=>{const t=rowsOf(a[0]),m=flat(a[1]);const byRow=m.length===t.length;if(!byRow&&m.length!==t[0].length)err('#VALUE!');
+      if(byRow){const out=t.filter((_,i)=>{const x=m[i];if(typeof x==='string'&&x!=='')err('#VALUE!');return !!x});if(out.length)return {rows:out}}
+      else{const keep=t[0].map((_,j)=>!!m[j]),out=t.map(r=>r.filter((_,j)=>keep[j]));if(out[0].length)return {rows:out}}
+      if(a.length>2)return a[2];err('#CALC!')},
+    SORT:a=>{const t=rowsOf(a[0]).map(r=>r.slice()),c=(a.length>1?num(a[1]):1)-1,d=a.length>2&&num(a[2])===-1?-1:1;if(c<0||c>=t[0].length)err('#VALUE!');return {rows:t.map((r,i)=>[r,i]).sort((x,y)=>d*cmpv(x[0][c],y[0][c])||x[1]-y[1]).map(x=>x[0])}},
+    SORTBY:a=>{const t=rowsOf(a[0]),k=flat(a[1]),d=a.length>2&&num(a[2])===-1?-1:1;if(k.length!==t.length)err('#VALUE!');return {rows:t.map((r,i)=>[r,i]).sort((x,y)=>d*cmpv(k[x[1]],k[y[1]])||x[1]-y[1]).map(x=>x[0])}},
+    UNIQUE:a=>{const t=rowsOf(a[0]),seen=new Set(),out=[];t.forEach(r=>{const k=JSON.stringify(r.map(v=>typeof v==='string'?v.toLowerCase():v));if(!seen.has(k)){seen.add(k);out.push(r)}});return {rows:out}},
+    INDIRECT:a=>{const s=str(a[0]).trim().toUpperCase().replace(/\$/g,''),m=s.match(/^([A-Z]\d+)(?::([A-Z]\d+))?$/);if(!m)err('#REF!');return m[2]?range(m[1],m[2]):cell(m[1])},
     YEAR:a=>dt(a[0]).getUTCFullYear(),MONTH:a=>dt(a[0]).getUTCMonth()+1,DAY:a=>dt(a[0]).getUTCDate(),
     DAYS:a=>Math.floor(num(a[0]))-Math.floor(num(a[1])),
     DATE:a=>(Date.UTC(num(a[0]),num(a[1])-1,num(a[2]))-Date.UTC(1899,11,30))/864e5,
@@ -476,6 +507,7 @@ function makeEngine(grid){
   };
   const fmt=v=>v&&v.rows?'range':typeof v==='string'?'"'+v+'"':typeof v==='boolean'?String(v).toUpperCase():String(Math.round(v*10000)/10000);
   const un=n=>n.k==='lit'?fmt(n.v):n.k==='ref'?n.v:n.k==='range'?n.a+':'+n.b:n.k==='neg'?'-'+un(n.a):n.k==='fn'?n.n+'('+n.args.map(un).join(',')+')':[n.a,n.b].map(c=>c.k==='bin'?'('+un(c)+')':un(c)).join(n.o);
+  const show1=v=>typeof v==='number'?String(Math.round(v*10000)/10000):typeof v==='boolean'?String(v).toUpperCase():v;
   let trace=null;
   function ev(n){
     const v=calc(n);
@@ -486,20 +518,26 @@ function makeEngine(grid){
     switch(n.k){
       case 'lit':return n.v;
       case 'ref':return cell(n.v);
+      case 'var':{if(Object.prototype.hasOwnProperty.call(env,n.v))return env[n.v];err('#NAME?')}
       case 'range':return range(n.a,n.b);
       case 'neg':return -num(ev(n.a));
       case 'bin':{
         const a=ev(n.a),b=ev(n.b),o=n.o;
+        return ew(a,b,(a,b)=>{
         if(o==='&')return str(a)+str(b);
         if(o==='=')return eq(scalar(a),scalar(b));
         if(o==='<>')return !eq(scalar(a),scalar(b));
         if('<>'.includes(o[0])){const x=scalar(a),y=scalar(b);return o==='<'?x<y:o==='>'?x>y:o==='<='?x<=y:x>=y}
         const x=num(a),y=num(b);
         if(o==='/'&&y===0)err('#DIV/0!');
-        return o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:o==='/'?x/y:x**y;
+        return o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:o==='/'?x/y:x**y});
       }
       case 'fn':{
         if(n.n==='IF')return bool(ev(n.args[0]))?ev(n.args[1]):(n.args[2]?ev(n.args[2]):false);
+        if(n.n==='LET'){if(n.args.length<3||n.args.length%2===0)err('#VALUE!');const old=env;env=Object.assign({},old);try{for(let i=0;i<n.args.length-1;i+=2){if(n.args[i].k!=='var')err('#NAME?');env[n.args[i].v]=ev(n.args[i+1])}return ev(n.args[n.args.length-1])}finally{env=old}}
+        if(n.n==='OFFSET'){const b=n.args[0];if(!b||(b.k!=='ref'&&b.k!=='range'))err('#VALUE!');const a1=b.k==='ref'?b.v:b.a,dr=num(ev(n.args[1])),dc=num(ev(n.args[2]));const r0=+a1.slice(1)+dr,c0=colN(a1[0])+dc;if(r0<1||c0<0||c0>25)err('#REF!');
+          const h=n.args[3]?num(ev(n.args[3])):(b.k==='range'?+b.b.slice(1)-+b.a.slice(1)+1:1),w=n.args[4]?num(ev(n.args[4])):(b.k==='range'?colN(b.b[0])-colN(b.a[0])+1:1);if(h<1||w<1)err('#REF!');
+          return h===1&&w===1?cell(addr(c0,r0)):range(addr(c0,r0),addr(c0+w-1,r0+h-1))}
         if(n.n==='IFS'){for(let i=0;i<n.args.length;i+=2)if(bool(ev(n.args[i])))return ev(n.args[i+1]);err('#N/A')}
         if(n.n==='IFERROR'){try{return scalar(ev(n.args[0]))}catch(e){if(e.code==='#SYNTAX!'||e.code==='#NAME?')throw e;return ev(n.args[1])}}
         if(!Object.prototype.hasOwnProperty.call(F,n.n))err('#NAME?');
@@ -510,7 +548,9 @@ function makeEngine(grid){
   }
   return (formula,steps)=>{
     trace=steps||null;
-    try{return {value:scalar(ev(parse(lex(formula.replace(/^\s*=/,'').replace(/[“”]/g,'"')))))}}
+    try{env={};const v=ev(parse(lex(formula.replace(/^\s*=/,'').replace(/[“”]/g,'"'))));
+      if(v&&v.rows&&(v.rows.length>1||v.rows[0].length>1))return {value:v.rows.map(r=>r.map(show1).join(', ')).join(' | '),spill:v.rows};
+      return {value:scalar(v)}}
     catch(e){return {error:e.code||'#VALUE!'}}
   };
 }
