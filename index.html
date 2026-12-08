@@ -398,7 +398,7 @@ a.btn{display:inline-block;border:1px solid var(--line);border-radius:4px;paddin
 <div class="rctl"><button type="button" id="rplay" aria-label="Pause or play intro">⏸</button><button type="button" id="rnext" aria-label="Next scene">⏭</button></div></div>
 <div><p class="rank"><span id="rank"></span></p><p id="xp"></p><button type="button" id="start">Start learning →</button></div></div>
 <div class="bar"><div id="fill"></div></div><div id="count"></div></header>
-<div class="menu" role="tablist" aria-label="Sections"><button type="button" role="tab" id="tab-learn">📗 Excel</button><button type="button" role="tab" id="tab-journey">🗺️ Journey</button><button type="button" role="tab" id="tab-theory">📖 Theory</button><button type="button" role="tab" id="tab-videos">🎬 Videos</button><button type="button" role="tab" id="tab-tools">🧰 Excel Tools</button><button type="button" role="tab" id="tab-game">🎮 Game</button><button type="button" role="tab" id="tab-advanced">🚀 Advanced</button><button type="button" role="tab" id="tab-practice">✍️ Practice</button><button type="button" role="tab" id="tab-test">🎓 Test</button><button type="button" role="tab" id="tab-shortcuts">⌨️ Shortcuts</button><button type="button" role="tab" id="tab-sql">🗄️ SQL</button><button type="button" role="tab" id="tab-computer">💻 Computer</button><button type="button" role="tab" id="tab-ai">🤖 AI</button><button type="button" role="tab" id="tab-resources">📂 Resources</button></div>
+<div class="menu" role="tablist" aria-label="Sections"><button type="button" role="tab" id="tab-learn">📗 Excel</button><button type="button" role="tab" id="tab-journey">🗺️ Journey</button><button type="button" role="tab" id="tab-lab">🧪 Lab</button><button type="button" role="tab" id="tab-theory">📖 Theory</button><button type="button" role="tab" id="tab-videos">🎬 Videos</button><button type="button" role="tab" id="tab-tools">🧰 Excel Tools</button><button type="button" role="tab" id="tab-game">🎮 Game</button><button type="button" role="tab" id="tab-advanced">🚀 Advanced</button><button type="button" role="tab" id="tab-practice">✍️ Practice</button><button type="button" role="tab" id="tab-test">🎓 Test</button><button type="button" role="tab" id="tab-shortcuts">⌨️ Shortcuts</button><button type="button" role="tab" id="tab-sql">🗄️ SQL</button><button type="button" role="tab" id="tab-computer">💻 Computer</button><button type="button" role="tab" id="tab-ai">🤖 AI</button><button type="button" role="tab" id="tab-resources">📂 Resources</button></div>
 <div class="two">
 <section class="card"><h3>⚡ 60-second challenge</h3><p>Solve as many basic and intermediate formulas as you can. The data sheet appears when you start.</p><p id="best"></p>
 <button type="button" class="main" id="go">Start challenge</button>
@@ -1073,7 +1073,7 @@ function report(){
 $('sheet2').append(sheetTable());
 fixQ();missionQ();report();
 // top menu: group the existing sections into four tabs
-const TABS=['learn','journey','theory','videos','tools','game','advanced','practice','test','shortcuts','sql','computer','ai','resources'];
+const TABS=['learn','journey','lab','theory','videos','tools','game','advanced','practice','test','shortcuts','sql','computer','ai','resources'];
 (()=>{
   const wrap=document.querySelector('.wrap'),foot=wrap.querySelector(':scope>footer');
   const P={};TABS.forEach(id=>{P[id]=el('div',{id:'panel-'+id});wrap.insertBefore(P[id],foot)});
@@ -1792,7 +1792,13 @@ const S=[
 ['GROUP BY: summary','GROUP BY makes one row for each group and calculates inside it.','PivotTable.','Show each department and its total salary.','SELECT dept, SUM(salary) FROM employees GROUP BY dept'],
 ['HAVING: filter groups','WHERE filters rows before grouping. HAVING filters the groups after.','Value Filter in a PivotTable.','Show departments whose average salary is above 36000.','SELECT dept FROM employees GROUP BY dept HAVING AVG(salary) > 36000'],
 ['JOIN: connect tables','JOIN combines rows of two tables using a matching column. orders.emp_id matches employees.id.','VLOOKUP or XLOOKUP.','Show employee name and order amount for every order.','SELECT e.name, o.amount FROM employees e JOIN orders o ON o.emp_id = e.id'],
-['LEFT JOIN: keep all','LEFT JOIN keeps every row of the first table, even without a match. The missing side shows NULL, which means no value.','A lookup that returns blank when nothing is found.','Show names of employees who have no order.','SELECT e.name FROM employees e LEFT JOIN orders o ON o.emp_id = e.id WHERE o.order_id IS NULL']];
+['LEFT JOIN: keep all','LEFT JOIN keeps every row of the first table, even without a match. The missing side shows NULL, which means no value.','A lookup that returns blank when nothing is found.','Show names of employees who have no order.','SELECT e.name FROM employees e LEFT JOIN orders o ON o.emp_id = e.id WHERE o.order_id IS NULL'],
+['Subquery','A subquery is a query inside another query. The inner query runs first and gives a value to the outer query.','A formula inside a formula, like =IF(B2>AVERAGE(B2:B7),"Above","Below").','Show names of employees who earn more than the average salary.','SELECT name FROM employees WHERE salary > (SELECT AVG(salary) FROM employees)'],
+['CASE WHEN: if-then','CASE WHEN works like IF. It checks conditions in order and returns a value. End it with END.','The IF or IFS function.','Show name and a column called level that says High if salary is 40000 or more, otherwise Low.',"SELECT name, CASE WHEN salary >= 40000 THEN 'High' ELSE 'Low' END AS level FROM employees"],
+['JOIN with GROUP BY','You can join tables and then group the result to get totals per person.','A lookup followed by a PivotTable.','Show each employee name with the total order amount, only for employees who have orders.','SELECT e.name, SUM(o.amount) FROM employees e JOIN orders o ON o.emp_id = e.id GROUP BY e.name'],
+['Group and sort','Aggregate functions like MAX work for each group. Add ORDER BY after GROUP BY to sort the groups.','A PivotTable with Max of salary, sorted largest first.','Show each department with its highest salary, the largest first.','SELECT dept, MAX(salary) FROM employees GROUP BY dept ORDER BY MAX(salary) DESC'],
+['Text functions','UPPER changes text to capitals and LENGTH counts the characters, just like UPPER and LEN in Excel.','UPPER and LEN.','Show every name in capital letters with its length.','SELECT UPPER(name), LENGTH(name) FROM employees'],
+['Count with a condition','Use COUNT(*) with WHERE to count only the rows that match, like COUNTIFS.','COUNTIFS.','How many employees in the IT department earn more than 50000?',"SELECT COUNT(*) FROM employees WHERE dept = 'IT' AND salary > 50000"]];
 const sec=document.createElement('section');sec.id='sqlsec';
 sec.innerHTML='<div class="card sqlhero"><h2>🗄️ SQL Practice</h2><p>Learn SQL step by step and run real queries in your browser.</p><div class="flow" aria-hidden="true"><b style="--d:0s">SELECT</b><i>➜</i><b style="--d:.5s">FROM</b><i>➜</i><b style="--d:1s">WHERE</b><i>➜</i><b style="--d:1.5s">Result</b></div><p id="sqlcount" class="rnote"></p><div class="gbar"><i id="sqlbar"></i></div></div>'
 +'<div class="card"><div class="sqlnav" id="sqlnav"></div><div id="sqllesson"></div><label for="sqlin"><b>Your query</b></label><textarea id="sqlin" class="ginput" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SELECT ..."></textarea><div class="rbtns"><button type="button" class="gbtn" id="sqlrun">▶ Run and check</button><button type="button" id="sqlans">Show answer</button><button type="button" id="sqlnext">Next ▶</button></div><p class="rnote" id="sqlmsg" aria-live="polite"></p><div class="rscroll" id="sqlout"></div></div>'
@@ -1924,6 +1930,7 @@ const plain=s=>String(s).replace(/<[^>]+>/g,'');
 ['trim','TRIM removes extra spaces. Example: =TRIM(A2)'],['concat|join text|textjoin','Join text with the & sign or TEXTJOIN. Example: =TEXTJOIN(" ",TRUE,A2,B2)'],['left','LEFT takes characters from the start. Example: =LEFT(A2,3)'],['right','RIGHT takes characters from the end. Example: =RIGHT(A2,3)'],['mid','MID takes characters from the middle. Example: =MID(A2,2,3)'],['len','LEN counts characters. Example: =LEN(A2)'],['today','TODAY gives the current date. Example: =TODAY()'],['round','ROUND rounds a number. Example: =ROUND(A2,2)'],
 ['find','FIND gives the position of a text inside another text. Example: =FIND("-",A2)'],['substitute','SUBSTITUTE replaces old text with new text. Example: =SUBSTITUTE(A2,"-","/")'],['datedif','DATEDIF gives days, months or years between two dates. Example: =DATEDIF(A2,B2,"D")'],['weekday','WEEKDAY gives the day number of a date. Example: =WEEKDAY(A2,2)'],['eomonth','EOMONTH gives the last date of a month. Example: =EOMONTH(A2,0)'],['networkdays','NETWORKDAYS counts working days between two dates. Example: =NETWORKDAYS(A2,B2)'],['rank','RANK gives the position of a number in a list. Example: =RANK(B2,$B$2:$B$6)'],['median','MEDIAN gives the middle value. Example: =MEDIAN(B2:B6)'],['subtotal','SUBTOTAL calculates with a code; 9 is SUM. Example: =SUBTOTAL(9,B2:B6)'],['pivot table|pivot|pivottable','A PivotTable summarises large data without formulas. Click in the data, then Insert, PivotTable. Try it in the Advanced tab.'],['absolute reference|dollar sign|relative reference','A1 changes when copied. $A$1 stays fixed. Press F4 while typing to add the dollar signs.'],['shortcut|shortcut keys','Useful ones: Ctrl+C copy, Ctrl+V paste, Ctrl+Z undo, Ctrl+S save, Ctrl+T table, Ctrl+Shift+L filter, Alt and equals for AutoSum.'],['merge|merge cells|merge and center','Merge and Center joins cells into one wide cell and keeps only the upper-left value. Find it on the Home tab, Alignment group.'],['wrap|wrap text','Wrap Text shows long text on several lines inside one cell. Home tab, Alignment group.'],['filter','Filter hides rows that do not match, without deleting them. Press Ctrl+Shift+L.'],['sort|sorting','Sort arranges rows in order. Use Data, then A to Z or Z to A.'],['chart|charts|graph','A chart turns numbers into a picture. Select the data, then Insert, Recommended Charts.'],['sql','SQL is a language for asking questions to a database. Open the SQL tab to learn and practise it.']].forEach(a=>add(a[0],a[1],3));
 [['filter','FILTER returns only the rows that meet a condition (Excel 365). Example: =FILTER(A2:C7,B2:B7="North")'],['sort|sortby|sort by','SORT arranges a list; use -1 for largest first. SORTBY sorts one list by another. Example: =SORT(C2:C7,1,-1)'],['unique','UNIQUE removes duplicates (Excel 365). Example: =UNIQUE(B2:B7)'],['let','LET names a value so you do not repeat it. Example: =LET(t,SUM(C2:C7),t/COUNT(C2:C7))'],['sequence','SEQUENCE creates numbers automatically. Example: =SEQUENCE(5) gives 1 to 5'],['search','SEARCH finds the position of a text and ignores capital or small letters. Example: =SEARCH("del",C2)'],['pmt|emi|loan','PMT gives the monthly EMI of a loan. Example: =PMT(12%/12,24,-500000)'],['indirect','INDIRECT reads a cell address written as text. Example: =INDIRECT("C3")'],['offset','OFFSET moves from a cell by rows and columns. Example: =OFFSET(A1,3,2)'],['excel 365|dynamic array|spill','Excel 365 has dynamic-array functions like FILTER, SORT, UNIQUE, SEQUENCE and LET. One formula spills its result into many cells. Open the Excel 365 lessons to practise.']].forEach(([n,t])=>add(n,t,3));
+[['lab|daily challenge|mistake fixer|speed round','The Lab tab has Daily Challenge, Mistake Fixer, Speed Round, Shortcut Quiz, PivotTable practice, Chart Picker, Mini Projects and My File. Open the Lab tab and pick one.'],['journey|map|xp|rank','The Journey tab shows one path from Excel basics to SQL, with XP, a rank and a Boss Round quiz.'],['my file|csv|own file','In Lab, My File lets you open a CSV from your device and test formulas on it. The file is not uploaded anywhere.'],['hindi|हिंदी','Open any Excel lesson and tap the Hindi button under the explanation to read it in Hindi.'],['pivot|pivottable|pivot table','A PivotTable summarises data. Select the data, Insert, PivotTable, then drag fields to Rows and Values. Practise it in Lab, PivotTable.'],['chart type|which chart','Use a line chart for change over time, column for comparing groups, pie for parts of a whole, bar for ranking and scatter for two numbers. Practise in Lab, Chart Picker.']].forEach(([n,t])=>add(n,t,3));
 Object.values(RIBBON).flat().forEach(t=>add(t[0],t[0]+': '+t[2]+' '+t[3]+' Shortcut or path: '+t[1],2));
 THEORYCH.forEach(c=>add(c[0],plain(c[2].join(' ')),1));
 SQLT.forEach(s=>add(s[0].replace(':','|')+'|sql '+s[0].split(':')[0],plain(s[1])+' Example: '+s[4],1));
@@ -2146,6 +2153,267 @@ document.querySelectorAll('.card').forEach(c=>{c.classList.add('tilt');
   c.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(800px) rotateY('+x*5+'deg) rotateX('+-y*5+'deg)'});
   c.addEventListener('pointerleave',()=>{c.style.transform=''})});
 })();
+/* Lab tab: Daily Challenge, Mistake Fixer, Speed Round, Shortcut Quiz. Other modules register with LAB.mod */
+(()=>{
+const P=$('panel-lab');if(!P)return;
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st=document.createElement('style');
+st.textContent='#lab .lnav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}#lab .lnav button{flex:0 0 auto}#lab .lnav button[aria-pressed=true]{background:var(--accent);color:var(--on)}#lab .lbox{animation:up .45s both}#lab .opt{display:block;width:100%;margin:6px 0;text-align:left}#lab .opt.ok{background:#1f7a4d!important;color:#fff}#lab .opt.no{background:#a33a3a!important;color:#fff;animation:shk .4s}#lab .mono{font-family:JetBrains Mono,ui-monospace,monospace}#lab .big{font-size:22px;font-weight:700;color:var(--accent)}#lab .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}#lab .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}#lab input.lf{width:100%;box-sizing:border-box;font:16px JetBrains Mono,ui-monospace,monospace;padding:8px 10px;border:2px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--fg)}#lab .note{color:var(--mute);font-size:13px}';
+document.head.append(st);
+const sec=el('section',{id:'lab'});P.append(sec);
+const mods=[];let active=rd('xllabtab','daily');
+const nav=el('div',{className:'lnav',role:'tablist'}),body=el('div',{});
+sec.innerHTML='<h2>🧪 Lab</h2><p>Extra practice modes. Pick one and play. Everything is saved on your device.</p>';sec.append(nav,body);
+const state=()=>rd('xllab',{});
+const upd=f=>{const s=state();f(s);wr('xllab',s)};
+function show(id){active=id;try{localStorage.setItem('xllabtab',JSON.stringify(id))}catch(e){}[...nav.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));body.textContent='';const m=mods.find(x=>x.id===id)||mods[0];const box=el('div',{className:'lbox card'});body.append(box);m.fn(box)}
+const LAB=window.LAB={mod(id,label,fn){mods.push({id,label,fn});const b=el('button',{type:'button',textContent:label});b.dataset.id=id;b.setAttribute('aria-pressed',false);b.onclick=()=>show(id);nav.append(b)},
+  show,upd,state,xp(){const s=state();return (s.fixer||[]).length*10+(s.speed||0)*3+(s.keys||0)*2+(s.daily||[]).length*15+(s.pivot||[]).length*15+(s.chart||[]).length*10+(s.proj||[]).length*8},
+  total(){return 8},touched(){const s=state();return ['daily','fixer','speed','keys','pivot','chart','proj','file'].filter(k=>Array.isArray(s[k])?s[k].length:s[k]).length}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+
+/* 1. Daily Challenge: one formula question and one theory question, new every day */
+const DQ=[['Which key shows or hides filter arrows?',['Ctrl+Shift+L','Ctrl+Z','Ctrl+P'],0],['What does an absolute reference like $A$1 do when copied?',['Stays fixed','Changes row','Changes column'],0],['Which SQL word removes duplicate rows from the result?',['DISTINCT','UNIQUE ROWS','CLEAN'],0],['VLOOKUP last input FALSE means...',['Exact match','Approximate match','Sort first'],0],['Which function counts cells that meet a condition?',['COUNTIF','COUNTA','LEN'],0],['SQL: which clause groups rows to total them?',['GROUP BY','ORDER BY','WHERE'],0],['What does =A1&B1 do?',['Joins the text','Adds numbers','Compares them'],0],['Which Excel 365 function returns only matching rows?',['FILTER','SORT','LET'],0],['Which SQL command reads data from a table?',['SELECT','INSERT','DELETE'],0],['What is a PivotTable used for?',['Summarising data','Spell check','Printing only'],0]];
+LAB.mod('daily','📅 Daily',box=>{
+  const qs=[];L.forEach(x=>{if(x.a)x.qs.forEach((q,k)=>qs.push([x,q]))});
+  const [x,q]=qs[dayNo()%qs.length],t=DQ[dayNo()%DQ.length],s=state(),days=s.daily||[];
+  const dn=days.includes(today());
+  box.innerHTML='<h3>📅 Daily Challenge</h3><p class="note">New questions every day. Days completed: <b>'+days.length+'</b>'+(dn?' · Today is done ✅':'')+'</p>';
+  const p1=el('div',{});p1.innerHTML='<p><b>Question 1 (Excel):</b> '+q.q+'</p><p class="note">Sheet: '+x.t+'</p>';box.append(p1);
+  p1.append(sheetTable(x.sheet));
+  const f=el('input',{className:'lf',placeholder:'=type your formula',autocomplete:'off',spellcheck:false});const m1=el('p',{className:'note'});const b1=el('button',{type:'button',textContent:'Check'});box.append(f,el('div',{},b1),m1);
+  let ok1=dn,ok2=dn;
+  const fin=()=>{if(ok1&&ok2&&!dn){upd(s=>{s.daily=[...new Set([...(s.daily||[]),today()])]});m1.textContent+='  🎉 Daily challenge complete! +15 XP'}};
+  b1.onclick=()=>{const v=f.value.trim();if(!v.startsWith('='))return m1.textContent='Start with =';const r=runner(x.sheet)(v);if(r.error)return m1.textContent='Error '+r.error+'. Try again. Hint: '+q.hint;const w=runner(x.sheet)(q.a).value;const same=typeof w==='number'?Math.abs(r.value-w)<1e-6:r.value===w;if(same){ok1=true;m1.textContent='✅ Correct!';fin()}else m1.textContent='Not yet. Hint: '+q.hint};
+  const h=el('p',{innerHTML:'<b>Question 2 (theory):</b> '+t[0]});box.append(h);
+  t[1].forEach((o,k)=>{const b=el('button',{type:'button',className:'opt',textContent:o});b.onclick=()=>{if(ok2&&dn)return;if(k===t[2]){b.classList.add('ok');ok2=true;fin()}else b.classList.add('no')};box.append(b)});
+});
+
+/* 2. Mistake Fixer */
+const FIX=[['Total Amount (C2 to C7).','=SUM(C2:C7','=SUM(C2:C7)','A bracket is missing.'],['Count the rows where Region is North.','=COUNTIF(B2:B7,North)','=COUNTIF(B2:B7,"North")','Text needs double quotes.'],['Total Amount of the North region.','=SUMIF(B2:B7,"North",C2:C6)','=SUMIF(B2:B7,"North",C2:C7)','The two ranges must be the same size.'],['Average of C2 and C3.','=C2+C3/2','=(C2+C3)/2','Think about the order of calculation.'],['First 3 letters of A2.','=LEFT(A2;3)','=LEFT(A2,3)','Excel inputs are separated by a comma here.'],['Return "High" if C2 is above 400, otherwise "Low".','=IF(C2>400,"High","Low"','=IF(C2>400,"High","Low")','Close the bracket.'],['Look up the Amount of Meena exactly.','=VLOOKUP("Meena",A2:C7,3)','=VLOOKUP("Meena",A2:C7,3,FALSE)','Exact match needs a fourth input.'],['Largest Amount.','=MAX(C2:C7))','=MAX(C2:C7)','One bracket too many.'],['Total of the first three Amounts.','=SUM(C2:C4','=SUM(C2:C4)','Close the bracket.'],['Join the rep and region, like Asha North.','=A2+" "+B2','=A2&" "&B2','Use & to join text.']];
+LAB.mod('fixer','🔧 Mistake Fixer',box=>{
+  const order=shuffle(FIX);let i=0;const s=state();
+  const run=()=>{
+    if(i>=order.length){box.innerHTML='<h3>🔧 All fixed!</h3><p>You fixed every broken formula. Total fixed so far: <b>'+(state().fixer||[]).length+'</b> of '+FIX.length+'.</p>';const b=el('button',{type:'button',textContent:'Play again'});b.onclick=()=>show('fixer');box.append(b);return}
+    const [goal,bad,good,hint]=order[i];box.innerHTML='<h3>🔧 Mistake Fixer</h3><p class="note">Question '+(i+1)+' of '+order.length+' · Sheet: Rep, Region, Amount (rows 2 to 7)</p><p><b>Goal:</b> '+goal+'</p><p>This formula has a mistake. Fix it:</p>';
+    box.append(sheetTable('sales'));
+    const f=el('input',{className:'lf',value:bad,autocomplete:'off',spellcheck:false});const m=el('p',{className:'note'});const b=el('button',{type:'button',textContent:'Check my fix'}),sk=el('button',{type:'button',textContent:'Skip'});
+    box.append(f,el('div',{},b,' ',sk),m);
+    b.onclick=()=>{const v=f.value.trim();if(v===bad)return m.textContent='Change the formula first.';const r=runner('sales')(v);if(r.error)return m.textContent='Still an error: '+r.error+'. Hint: '+hint;const w=runner('sales')(good).value;const same=typeof w==='number'?Math.abs(r.value-w)<1e-6:r.value===w;if(!same)return m.textContent='It runs, but the answer is not right. Hint: '+hint;
+      upd(s=>{s.fixer=[...new Set([...(s.fixer||[]),good])]});m.textContent='✅ Fixed! Result: '+r.value;b.disabled=true;setTimeout(()=>{i++;run()},900)};
+    sk.onclick=()=>{i++;run()};
+  };run();
+});
+
+/* 3. Speed Round: 60 seconds, "which function..." */
+LAB.mod('speed','⚡ Speed Round',box=>{
+  const names=Object.keys(MEANING),best=state().speed||0;
+  box.innerHTML='<h3>⚡ Speed Round</h3><p>60 seconds. Pick the function that matches the meaning. Best score: <b>'+best+'</b></p>';
+  const go=el('button',{type:'button',textContent:'Start'});box.append(go);
+  go.onclick=()=>{
+    let sc=0,t=60,tm;box.textContent='';const hd=el('p',{className:'big'}),qq=el('p',{}),bx=el('div',{});box.append(hd,el('div',{className:'bar'},el('i',{})),qq,bx);
+    const bar=box.querySelector('.bar i'),draw=()=>{hd.textContent='⏱ '+t+'s   ⭐ '+sc;bar.style.width=t/60*100+'%'};
+    const next=()=>{const a=names[Math.random()*names.length|0],o=shuffle([a,...shuffle(names.filter(n=>n!==a)).slice(0,2)]);qq.innerHTML='<b>Which function '+MEANING[a].replace(/</g,'&lt;')+'?</b>';bx.textContent='';o.forEach(n=>{const b=el('button',{type:'button',className:'opt mono',textContent:n});b.onclick=()=>{if(t<=0)return;if(n===a){sc++;b.classList.add('ok');draw();setTimeout(next,250)}else{b.classList.add('no');t=Math.max(0,t-3);draw()}};bx.append(b)})};
+    draw();next();
+    tm=setInterval(()=>{t--;draw();if(t<=0){clearInterval(tm);upd(s=>{s.speed=Math.max(s.speed||0,sc)});box.innerHTML='<h3>⚡ Time is up!</h3><p>Score: <b>'+sc+'</b> · Best: <b>'+state().speed+'</b></p>';const b=el('button',{type:'button',textContent:'Play again'});b.onclick=()=>show('speed');box.append(b)}},1000);
+    new MutationObserver((_,o)=>{if(!document.body.contains(box)||P.hidden){clearInterval(tm);o.disconnect()}}).observe(document.body,{childList:true,subtree:true,attributes:true});
+  };
+});
+
+/* 4. Shortcut Quiz (works on a phone too) */
+LAB.mod('keys','⌨️ Shortcut Quiz',box=>{
+  const items=Object.values(window.RIBBON||{}).flat().filter(t=>/Ctrl|Alt|F\d/.test(t[1])).map(t=>[t[0],t[1]]);
+  let n=0,sc=0;box.innerHTML='<h3>⌨️ Shortcut Quiz</h3><p class="note">Which shortcut does the job? 8 questions. Solved so far: <b>'+(state().keys||0)+'</b></p>';
+  const hold=el('div',{});box.append(hold);
+  const run=()=>{hold.textContent='';if(n>=8){upd(s=>{s.keys=(s.keys||0)+sc});hold.innerHTML='<p class="big">Score '+sc+' / 8</p>';const b=el('button',{type:'button',textContent:'Play again'});b.onclick=()=>show('keys');hold.append(b);return}
+    const a=items[Math.random()*items.length|0],o=shuffle([a[1],...shuffle([...new Set(items.map(x=>x[1]).filter(x=>x!==a[1]))]).slice(0,2)]);
+    hold.innerHTML='<p class="note">Question '+(n+1)+' of 8</p><p><b>Shortcut for: '+a[0]+'</b></p>';o.forEach(k=>{const b=el('button',{type:'button',className:'opt mono',textContent:k});b.onclick=()=>{[...hold.querySelectorAll('.opt')].forEach(x=>{x.disabled=true;if(x.textContent===a[1])x.classList.add('ok')});if(k===a[1])sc++;else b.classList.add('no');n++;setTimeout(run,800)};hold.append(b)})};
+  run();
+});
+$('tab-lab').addEventListener('click',()=>show(active));
+setTimeout(()=>{if(!mods.some(m=>m.id===active))active='daily';show(active)},0);
+})();
+/* Lab modules: PivotTable practice, Chart picker, Mini Projects */
+(()=>{
+if(!window.LAB)return;
+const {mod,upd,state}=LAB;
+const same=(a,b)=>typeof b==='number'?typeof a==='number'&&Math.abs(a-b)<1e-6:a===b;
+function tryF(sheet,ans,v,need){
+  v=(v||'').trim();if(!v.startsWith('='))return {m:'Start with =',ok:false};
+  const r=runner(sheet)(v);if(r.error)return {m:'Error '+r.error+'. Check brackets, commas and quotes.',ok:false};
+  const w=runner(sheet)(ans).value;if(!same(r.value,w))return {m:'It runs, but the answer is not right yet.',ok:false};
+  if(!/[A-H]\$?\d/.test(v.toUpperCase().replace(/"[^"]*"/g,'')))return {m:'Use cell references, do not type the answer.',ok:false};
+  if(need&&!v.toUpperCase().includes(need))return {m:'Right value. Now use '+need+'.',ok:false};
+  return {m:'✅ Correct! Result: '+r.value,ok:true};
+}
+
+/* PivotTable practice */
+const PV=[['Show the total Amount for each Region.',{r:'Region',f:'Sum',flt:'All'}],['How many sales rows does each Region have?',{r:'Region',f:'Count',flt:'All'}],['Show the average Amount for each Region.',{r:'Region',f:'Average',flt:'All'}],['Show the total Amount for each Rep.',{r:'Rep',f:'Sum',flt:'All'}],['Show the highest Amount for each Region.',{r:'Region',f:'Max',flt:'All'}],['Show the total Amount for each Rep, but only for the North region.',{r:'Rep',f:'Sum',flt:'North'}]];
+mod('pivot','📊 PivotTable',box=>{
+  const g=SHEETS.sales.g;let i=0;
+  const calc=c=>{const rows=g.slice(1).filter(r=>c.flt==='All'||r[1]===c.flt),idx=c.r==='Region'?1:0,m=new Map();rows.forEach(r=>{const k=r[idx];(m.get(k)||m.set(k,[]).get(k)).push(r[2])});
+    return [...m].map(([k,v])=>[k,c.f==='Sum'?v.reduce((a,b)=>a+b,0):c.f==='Count'?v.length:c.f==='Average'?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100:Math.max(...v)])};
+  const run=()=>{
+    if(i>=PV.length){box.innerHTML='<h3>📊 PivotTable done!</h3><p>You built all '+PV.length+' pivots. 🎉</p>';const b=el('button',{type:'button',textContent:'Play again'});b.onclick=()=>{i=0;run()};box.append(b);return}
+    const [q,tg]=PV[i];box.innerHTML='<h3>📊 PivotTable Practice</h3><p class="note">Task '+(i+1)+' of '+PV.length+'. In Excel: select the data, Insert, PivotTable, then drag fields. Here, choose them from the lists.</p><p><b>'+q+'</b></p>';
+    box.append(sheetTable('sales'));
+    const mk=(lab,opts)=>{const s=el('select',{});opts.forEach(o=>s.append(el('option',{value:o,textContent:o})));const w=el('label',{textContent:lab+' '});w.append(s);w.style.marginRight='14px';return [w,s]};
+    const [w1,sR]=mk('Rows:',['Region','Rep']),[w2,sF]=mk('Values (Amount):',['Sum','Count','Average','Max']),[w3,sL]=mk('Filter Region:',['All','North','South','East']);
+    const out=el('div',{});const m=el('p',{className:'note'});const b=el('button',{type:'button',textContent:'Check my pivot'});
+    const draw=()=>{const c={r:sR.value,f:sF.value,flt:sL.value},d=calc(c);out.innerHTML='<table class="atab"><tr><th>'+c.r+'</th><th>'+c.f+' of Amount</th></tr>'+d.map((x,k)=>'<tr style="animation:up .4s both;animation-delay:'+k*80+'ms"><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>'};
+    [sR,sF,sL].forEach(s=>s.onchange=draw);draw();
+    box.append(el('p',{},w1,w2,w3),out,el('div',{},b),m);
+    b.onclick=()=>{const c={r:sR.value,f:sF.value,flt:sL.value};if(JSON.stringify(calc(c))===JSON.stringify(calc(tg))){upd(s=>{s.pivot=[...new Set([...(s.pivot||[]),i])]});m.textContent='✅ Correct pivot!';b.disabled=true;setTimeout(()=>{i++;run()},1000)}else m.textContent='Not this one yet. Read the task again: which field in Rows, which calculation, which filter?'};
+  };run();
+});
+
+/* Chart picker */
+const CH=[['Show how sales changed month by month.','line','A line shows change over time.'],['Compare the sales of four regions.','column','Columns compare separate groups.'],['Show what share each product has of the whole 100%.','pie','A pie shows parts of a whole.'],['Rank 6 reps from the highest to the lowest, with long names.','bar','Horizontal bars are easy to read for long names.'],['Check if more advertising means more sales (two numbers per point).','scatter','A scatter shows the relationship between two numbers.']];
+const DATA=[['Jan',30],['Feb',45],['Mar',38],['Apr',60]];
+function chart(type){
+  const W=300,H=170,max=Math.max(...DATA.map(d=>d[1])),C=['#1f7a4d','#e0a800','#2b7bd0','#a33a3a'];let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:420px" role="img" aria-label="'+type+' chart">';
+  const a=(x,i)=>'style="animation:up .6s both;animation-delay:'+i*120+'ms"';
+  if(type==='column')DATA.forEach((d,i)=>{const h=d[1]/max*120;s+='<rect x="'+(30+i*65)+'" y="'+(140-h)+'" width="40" height="'+h+'" fill="'+C[0]+'" '+a(0,i)+'/><text x="'+(50+i*65)+'" y="158" text-anchor="middle" font-size="11" fill="currentColor">'+d[0]+'</text>'});
+  if(type==='bar')DATA.forEach((d,i)=>{const w=d[1]/max*190;s+='<text x="6" y="'+(30+i*33)+'" font-size="11" fill="currentColor">'+d[0]+'</text><rect x="50" y="'+(16+i*33)+'" width="'+w+'" height="20" fill="'+C[2]+'" '+a(0,i)+'/>'});
+  if(type==='line'){const pts=DATA.map((d,i)=>[40+i*70,140-d[1]/max*120]);s+='<polyline fill="none" stroke="'+C[0]+'" stroke-width="3" points="'+pts.map(p=>p.join(',')).join(' ')+'" stroke-dasharray="400" stroke-dashoffset="400"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></polyline>';pts.forEach((p,i)=>s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+C[1]+'" '+a(0,i+3)+'/><text x="'+p[0]+'" y="158" text-anchor="middle" font-size="11" fill="currentColor">'+DATA[i][0]+'</text>')}
+  if(type==='pie'){const tot=DATA.reduce((x,d)=>x+d[1],0);let ang=-Math.PI/2;DATA.forEach((d,i)=>{const a2=ang+d[1]/tot*2*Math.PI,x1=150+70*Math.cos(ang),y1=85+70*Math.sin(ang),x2=150+70*Math.cos(a2),y2=85+70*Math.sin(a2);s+='<path d="M150 85 L'+x1+' '+y1+' A70 70 0 '+(a2-ang>Math.PI?1:0)+' 1 '+x2+' '+y2+' Z" fill="'+C[i]+'" '+a(0,i)+'/>';ang=a2})}
+  if(type==='scatter')[[20,30],[50,60],[80,70],[110,95],[150,100],[190,130],[230,140]].forEach((p,i)=>s+='<circle cx="'+(p[0]+20)+'" cy="'+(150-p[1])+'" r="6" fill="'+C[3]+'" '+a(0,i)+'/>');
+  return s+'</svg>';
+}
+mod('chart','📈 Chart Picker',box=>{
+  let i=0;const run=()=>{
+    if(i>=CH.length){box.innerHTML='<h3>📈 Chart Picker done!</h3><p>You matched every situation to the right chart. 🎉</p>';const b=el('button',{type:'button',textContent:'Play again'});b.onclick=()=>{i=0;run()};box.append(b);return}
+    const [q,ans,why]=CH[i];box.innerHTML='<h3>📈 Chart Picker</h3><p class="note">Question '+(i+1)+' of '+CH.length+'. In Excel: select data, Insert, then choose a chart.</p><p><b>'+q+'</b></p>';
+    const view=el('div',{});const m=el('p',{className:'note'});
+    ['column','bar','line','pie','scatter'].forEach(t=>{const b=el('button',{type:'button',className:'opt',textContent:t==='column'?'Column chart':t==='bar'?'Bar chart':t==='line'?'Line chart':t==='pie'?'Pie chart':'Scatter chart'});
+      b.onclick=()=>{view.innerHTML=chart(t);if(t===ans){b.classList.add('ok');m.textContent='✅ Right! '+why;upd(s=>{s.chart=[...new Set([...(s.chart||[]),i])]});[...box.querySelectorAll('.opt')].forEach(x=>x.disabled=true);setTimeout(()=>{i++;run()},2200)}else{b.classList.add('no');m.textContent='Not the best one for this. Look at the chart and try another.'}};box.append(b)});
+    box.append(view,m);
+  };run();
+});
+
+/* Mini Projects */
+const PR=[
+['💼 Salary Sheet','salary',[['Total pay (Basic + Bonus) of E01.','=C2+D2','','Add C2 and D2.'],['Total Basic of the Sales department.','=SUMIF(B2:B6,"Sales",C2:C6)','SUMIF','Condition range is B.'],['Average Bonus of HR.','=AVERAGEIF(B2:B6,"HR",D2:D6)','AVERAGEIF','Same order as SUMIF.'],['Highest Basic.','=MAX(C2:C6)','MAX','MAX of column C.'],['Employee ID with the highest Basic.','=INDEX(A2:A6,MATCH(MAX(C2:C6),C2:C6,0))','INDEX','INDEX + MATCH + MAX.']]],
+['📦 Stock Tracker','stock',[['Closing stock of Pen.','=B2+C2-D2','','Opening + Received − Sold.'],['Total pieces sold.','=SUM(D2:D5)','SUM','Column D.'],['How many items are at or below their reorder level? (closing stock = B+C−D).','=SUMPRODUCT((B2:B5+C2:C5-D2:D5<=E2:E5)*1)','SUMPRODUCT','Compare whole columns inside SUMPRODUCT.'],['Name of the item with the highest Opening stock.','=INDEX(A2:A5,MATCH(MAX(B2:B5),B2:B5,0))','INDEX','INDEX + MATCH.']]],
+['🧾 Sales Report (365)','sales',[['Total Amount of the North region using FILTER.','=SUM(FILTER(C2:C7,B2:B7="North"))','FILTER','FILTER inside SUM.'],['How many different regions are there?','=COUNTA(UNIQUE(B2:B7))','UNIQUE','COUNTA + UNIQUE.'],['Name of the top seller using SORTBY.','=INDEX(SORTBY(A2:A7,C2:C7,-1),1)','SORTBY','Sort names by amount, largest first.'],['Average Amount using LET.','=LET(t,SUM(C2:C7),t/COUNT(C2:C7))','LET','Name the total t.']]],
+['🏦 Loan Planner','loan',[['Monthly EMI rounded to 0 decimals (rate B3, months B4, loan B2).','=ROUND(PMT(B3/12,B4,-B2),0)','PMT','Monthly rate = B3/12.'],['Total amount paid over the loan.','=PMT(B3/12,B4,-B2)*B4','PMT','EMI × months.'],['Total interest paid.','=PMT(B3/12,B4,-B2)*B4-B2','PMT','Total paid − loan.']]]];
+mod('proj','🛠️ Mini Projects',box=>{
+  const done=()=>new Set(state().proj||[]);
+  const list=()=>{box.innerHTML='<h3>🛠️ Mini Projects</h3><p class="note">Small real-life tasks, step by step. Use the formulas you learned.</p>';
+    PR.forEach((p,k)=>{const d=done(),n=p[2].filter((_,j)=>d.has(k+'-'+j)).length,b=el('button',{type:'button',className:'opt',textContent:p[0]+'  ·  '+n+' / '+p[2].length});b.onclick=()=>open(k);box.append(b)})};
+  const open=k=>{const p=PR[k];let j=[...p[2].keys()].find(x=>!done().has(k+'-'+x));if(j===undefined)j=0;
+    const step=()=>{const [q,ans,need,hint]=p[2][j];box.innerHTML='<h3>'+p[0]+'</h3><p class="note">Step '+(j+1)+' of '+p[2].length+'</p><p><b>'+q+'</b></p>';box.append(sheetTable(p[1]));
+      const f=el('input',{className:'lf',placeholder:'=type your formula',autocomplete:'off',spellcheck:false}),m=el('p',{className:'note'}),b=el('button',{type:'button',textContent:'Check'}),bk=el('button',{type:'button',textContent:'← Projects'});
+      box.append(f,el('div',{},b,' ',bk),m);bk.onclick=list;
+      b.onclick=()=>{const r=tryF(p[1],ans,f.value,need);m.textContent=r.ok?r.m:r.m+' Hint: '+hint;if(r.ok){upd(s=>{s.proj=[...new Set([...(s.proj||[]),k+'-'+j])]});b.disabled=true;setTimeout(()=>{j++;if(j>=p[2].length){box.innerHTML='<h3>'+p[0]+'</h3><p class="big">🎉 Project complete!</p>';const bb=el('button',{type:'button',textContent:'← Projects'});bb.onclick=list;box.append(bb)}else step()},1000)}};
+    };step()};
+  list();
+});
+})();
+/* My File: open a CSV from your own device (nothing is uploaded) and test formulas on it */
+(()=>{
+if(!window.LAB)return;
+const SAMPLE='Item,Region,Qty,Price\nPen,North,40,10\nNotebook,South,25,45\nMarker,North,12,30\nFolder,East,30,20\nStapler,South,6,120\nPaper,North,100,5';
+function parse(t){
+  const rows=[];let r=[],f='',q=false;t=t.replace(/^﻿/,'');
+  const sep=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===sep){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.some(x=>x!==''))rows.push(r);r=[]}
+    else f+=c}
+  r.push(f);if(r.some(x=>x!==''))rows.push(r);
+  return rows.slice(0,200).map(x=>x.slice(0,26).map(v=>v!==''&&!isNaN(+v)&&v.trim()!==''?+v:v));
+}
+LAB.mod('file','📂 My File',box=>{
+  box.innerHTML='<h3>📂 Test formulas on your own file</h3><p class="note">Open a CSV file from your phone or computer. The file stays on your device: nothing is uploaded anywhere. For an Excel file, use Save As, CSV. Only the first 200 rows and 26 columns are used.</p>';
+  const inp=el('input',{type:'file',accept:'.csv,.tsv,.txt,text/csv,text/plain'}),smp=el('button',{type:'button',textContent:'Use sample data'});
+  const view=el('div',{}),tool=el('div',{});box.append(el('p',{},inp),el('p',{},smp),view,tool);
+  const load=(grid,name)=>{
+    if(!grid.length)return view.textContent='The file looks empty.';
+    const eng=makeEngine(grid),W=grid[0].length;
+    const t=el('table',{className:'atab'});t.append(el('tr',{},el('th'),...grid[0].map((_,c)=>el('th',{textContent:String.fromCharCode(65+c)}))));
+    grid.slice(0,12).forEach((r,i)=>t.append(el('tr',{},el('th',{textContent:i+1}),...grid[0].map((_,c)=>el('td',{textContent:r[c]===undefined?'':String(r[c])})))));
+    view.innerHTML='<p><b>'+(name||'Your file').replace(/</g,'&lt;')+'</b> · '+grid.length+' rows × '+W+' columns'+(grid.length>12?' (first 12 rows shown)':'')+'</p>';
+    const sc=el('div',{});sc.style.overflowX='auto';sc.append(t);view.append(sc);
+    tool.innerHTML='<p>Type a formula that uses these cells:</p>';
+    const f=el('input',{className:'lf',placeholder:'=SUM(C2:C7)',autocomplete:'off',spellcheck:false}),b=el('button',{type:'button',textContent:'Run formula'}),out=el('div',{});
+    tool.append(f,el('p',{},b),out);
+    const run=()=>{const v=f.value.trim();if(!v.startsWith('=')){out.innerHTML='<p class="note">Start with =</p>';return}
+      const steps=[],r=eng(v,steps);
+      if(r.error){out.innerHTML='<p><b>'+r.error+'</b></p><p class="note">Check the brackets, commas, quotes and cell addresses.</p>';return}
+      out.innerHTML='<p class="big"></p><p class="note">How Excel works it out:</p><ol class="note"></ol>';out.querySelector('.big').textContent=r.value;
+      const ol=out.querySelector('ol');steps.slice(-8).forEach(s=>ol.append(el('li',{textContent:s})));
+      LAB.upd(s=>{s.file=(s.file||0)+1})};
+    b.onclick=run;f.onkeydown=e=>{if(e.key==='Enter')run()};
+  };
+  inp.onchange=()=>{const fl=inp.files&&inp.files[0];if(!fl)return;if(fl.size>2e6){view.textContent='This file is too big. Please use a smaller CSV (under 2 MB).';return}
+    const rd=new FileReader();rd.onload=()=>load(parse(String(rd.result)),fl.name);rd.onerror=()=>view.textContent='Could not read this file.';rd.readAsText(fl)};
+  smp.onclick=()=>load(parse(SAMPLE),'Sample data');
+});
+})();
+/* Hindi mode: lesson explanations in Hindi (formulas and function names stay in English) */
+(()=>{
+const H={
+cells:'हर formula = से शुरू होता है। value की जगह cell का address (जैसे D2) लिखें, ताकि data बदलने पर जवाब अपने आप बदल जाए।',
+sum:'SUM पूरी range का जोड़ निकालता है। D2:D9 का मतलब है D2 से D9 तक हर cell।',
+avg:'AVERAGE कुल जोड़ को गिनती से भाग देकर औसत देता है, वो भी एक ही function में।',
+max:'MAX सबसे बड़ी value और MIN सबसे छोटी value तुरंत बता देता है।',
+count:'COUNT सिर्फ़ numbers गिनता है। COUNTA हर भरे हुए cell को गिनता है, text भी।',
+abs:'जिस cell को formula copy करते समय स्थिर रखना हो, उसके आगे $ लगाएं, जैसे $H$2। Excel में F4 दबाने से $ लग जाता है।',
+if:'IF शर्त सही होने पर एक जवाब देता है और गलत होने पर दूसरा। text हमेशा "quotes" में लिखें।',
+and:'AND में हर शर्त सही होनी चाहिए। OR में कम से कम एक शर्त सही होनी चाहिए।',
+countif:'COUNTIF सिर्फ़ उन्हीं cells को गिनता है जो आपकी शर्त पूरी करते हैं।',
+sumif:'SUMIF शर्त के आधार पर values का जोड़ निकालता है। MIS reports में रोज़ इस्तेमाल होता है।',
+sumifs:'SUMIFS एक से ज़्यादा शर्तों के साथ जोड़ निकालता है। ध्यान दें कि sum_range सबसे पहले आती है।',
+text:'LEFT, RIGHT और MID text का एक हिस्सा निकालते हैं। PROPER, UPPER और TRIM data को साफ़ करते हैं।',
+join:'& से कई cells को एक लाइन में जोड़ें। space और separator को quotes के अंदर लिखें।',
+iferror:'#N/A या #DIV/0! की जगह साफ़-सुथरा message दिखाने के लिए IFERROR इस्तेमाल करें।',
+vlookup:'VLOOKUP पहली column में ढूंढता है और उसी row की किसी दूसरी column से value लौटाता है। आख़िर में FALSE का मतलब है exact match।',
+index:'MATCH जगह (position) बताता है और INDEX उस जगह की value देता है। VLOOKUP से अलग, ये बाईं तरफ़ भी देख सकता है।',
+xlookup:'XLOOKUP नया और आसान lookup है। ये Excel 2021 और Microsoft 365 में मिलता है, पुराने versions में नहीं।',
+sumproduct:'SUMPRODUCT दो columns को row-by-row गुणा करके कुल जोड़ देता है, बिना किसी helper column के।',
+nested:'IF के अंदर IF लगाने से दो से ज़्यादा नतीजे मिलते हैं। सबसे बड़ी शर्त पहले जांचें।',
+countifs:'COUNTIFS और AVERAGEIFS एक साथ कई शर्तों पर rows गिनते या औसत निकालते हैं।',
+ifs:'IFS में IF के अंदर IF लगाए बिना कई शर्तें लिख सकते हैं। ये Excel 2019 और Microsoft 365 में मिलता है।',
+textjoin:'TEXTJOIN पूरी range को separator के साथ जोड़ता है और खाली cells छोड़ देता है। ये Excel 2019 और Microsoft 365 में मिलता है।',
+attendance:'उपस्थित और अनुपस्थित दिन गिनना दफ़्तर का बहुत आम काम है। P का मतलब present और A का मतलब absent है।',
+salary:'Department के हिसाब से जोड़ और औसत निकालना।',
+stock:'Closing stock = Opening + Received − Sold।',
+dates:'Excel date को एक number की तरह रखता है, इसलिए एक date में से दूसरी date घटाई जा सकती है।',
+lenmid:'LEN अक्षर गिनता है। MID text के बीच से अक्षर निकालता है।',
+clean:'TRIM फ़ालतू spaces हटाता है। LOWER और PROPER capital letters ठीक करते हैं। lookup से पहले ये बहुत काम आता है।',
+daydate:'DAY किसी date से दिन का number निकालता है। DATE साल, महीने और दिन से एक date बनाता है।',
+findsub:'FIND किसी अक्षर की text में जगह बताता है। SUBSTITUTE पुराने text की जगह नया text लगाता है।',
+datedif:'DATEDIF दो dates के बीच पूरे दिन, महीने या साल बताता है। WEEKDAY date का दिन-number देता है; type 2 में सोमवार 1 होता है।',
+workdays:'EOMONTH किसी महीने की आख़िरी date देता है; date format करने तक Excel इसे number दिखा सकता है। NETWORKDAYS दो dates के बीच सोमवार से शुक्रवार के दिन गिनता है, दोनों dates सहित।',
+rankmed:'RANK list में किसी number की position बताता है, सबसे बड़े को 1 मिलता है। MEDIAN बीच की value देता है।',
+subtotal:'SUBTOTAL एक code से calculation करता है: 9 मतलब SUM, 1 मतलब AVERAGE, 4 मतलब MAX। Excel में ये filter से छिपी rows को छोड़ देता है।',
+filter:'FILTER सिर्फ़ वही rows देता है जो आपकी शर्त पूरी करती हैं। Excel 365 में नतीजा कई cells में फैल जाता है (spill); यहां हम एक जवाब के लिए इसे SUM, ROWS या INDEX में लपेटते हैं।',
+sort:'SORT list को क्रम में लगाता है। तीसरे input में -1 का मतलब सबसे बड़ा पहले। SORTBY एक list को दूसरी list के हिसाब से लगाता है।',
+unique:'UNIQUE दोहराए हुए (duplicate) values हटाकर हर value एक बार देता है।',
+let:'LET किसी value या calculation को एक नाम देता है ताकि उसे बार-बार न लिखना पड़े। Format: LET(name, value, ..., final calculation)।',
+sequence:'SEQUENCE numbers की list अपने आप बनाता है: SEQUENCE(rows, columns, start, step)।',
+search:'SEARCH, FIND जैसा ही है, पर ये छोटे-बड़े अक्षर का फ़र्क़ नहीं करता। ये text की position देता है।',
+pmt:'PMT loan की बराबर मासिक किस्त (EMI) निकालता है। सालाना ब्याज को 12 से भाग दें। EMI positive पाने के लिए loan amount के आगे minus लगाएं।',
+indirect:'INDIRECT text के रूप में लिखा cell address पढ़ता है। OFFSET किसी शुरुआती cell से कुछ rows और columns आगे बढ़ता है।'};
+window.HINDI=H;
+const st=document.createElement('style');
+st.textContent='#hibtn{margin:6px 0}#why.hi{font-size:1.02em}';document.head.append(st);
+const why=$('why');if(!why||!why.parentNode)return;
+let on=false;try{on=localStorage.getItem('xlhindi')==='1'}catch(e){}
+const b=el('button',{type:'button',id:'hibtn'});
+why.parentNode.insertBefore(b,why.nextSibling);
+function apply(){const x=L[cur];b.textContent=on?'🇬🇧 Read in English':'🇮🇳 हिंदी में पढ़ें';b.setAttribute('aria-pressed',on);
+  if(on&&x&&H[x.id]){why.textContent=H[x.id];why.classList.add('hi');why.lang='hi'}else{if(x)why.textContent=x.why;why.classList.remove('hi');why.lang='en'}
+  b.hidden=!(x&&H[x.id])}
+b.onclick=()=>{on=!on;try{localStorage.setItem('xlhindi',on?'1':'0')}catch(e){}apply()};
+const og=go;go=function(i){const r=og.apply(this,arguments);try{apply()}catch(e){}return r};
+apply();
+})();
 /* Journey Map: one animated path from Excel basics to SQL, with XP, rank, Excel-vs-SQL cheat table and a mixed boss round */
 (()=>{
 const P=$('panel-journey');if(!P)return;
@@ -2170,8 +2438,9 @@ function stages(){
   const gs=rd('xlgame',{stars:[]}).stars||[];out.push({e:'🎮',t:'Office Game',d:gs.length,n:8,go:()=>$('tab-game').click()});
   const m=(($('sqlcount')||{}).textContent||'').match(/(\d+) of (\d+)/),sd=rd('xlsql',[]).length,sn=m?+m[2]:20;
   out.push({e:'🗄️',t:'SQL',d:Math.min(sd,sn),n:sn,go:()=>$('tab-sql').click()});
+  if(window.LAB)out.push({e:'🧪',t:'Lab',d:LAB.touched(),n:LAB.total(),go:()=>$('tab-lab').click()});
   const bs=rd('xlboss',0);out.push({e:'🏆',t:'Boss Round',d:bs>=5?1:0,n:1,sub:bs?'Best '+bs+'/6':'Mixed quiz',go:()=>$('boss').scrollIntoView({behavior:'smooth'})});
-  return {out,xp:dn.size*10+sd*10+gs.length*15+rd('xltheory',[]).length*5+bs*10};
+  return {out,xp:dn.size*10+sd*10+gs.length*15+rd('xltheory',[]).length*5+bs*10+(window.LAB?LAB.xp():0)};
 }
 const NS='http://www.w3.org/2000/svg',S=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
 let raf=0;
