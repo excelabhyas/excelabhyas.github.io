@@ -417,6 +417,7 @@ function makeEngine(grid){
     const tree=cmp();if(p<tok.length)err('#SYNTAX!');return tree;
   }
   const scalar=v=>{if(v&&v.rows){if(v.rows.length===1&&v.rows[0].length===1)return v.rows[0][0];err('#VALUE!')}return v};
+  const pre=f=>f.split(/("(?:[^"]|"")*")/).map((p,i)=>i%2?p:p.replace(/;/g,',').replace(/(^|[^A-Za-z0-9_$.])\$?([A-Za-z])\$?\s*:\s*\$?([A-Za-z])(?![A-Za-z0-9_(])/g,(m,pre_,a,b)=>pre_+a+'1:'+b+Math.max(grid.length,1))).join('');
   const num=v=>{v=scalar(v);if(v==='')return 0;const n=Number(v);if(isNaN(n))err('#VALUE!');return n};
   const str=v=>{v=scalar(v);return typeof v==='boolean'?String(v).toUpperCase():String(v)};
   const bool=v=>{v=scalar(v);if(typeof v==='string'&&v!=='')err('#VALUE!');return !!v};
@@ -454,7 +455,28 @@ function makeEngine(grid){
   const addr=(c,r)=>String.fromCharCode(65+c)+r;
   const cmpv=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).toLowerCase()<String(b).toLowerCase()?-1:String(a).toLowerCase()>String(b).toLowerCase()?1:0;
   const F={
-    ROWS:a=>rowsOf(a[0]).length,COLUMNS:a=>rowsOf(a[0])[0].length,
+    ROWS:a=>rowsOf(a[0]).length,
+    MOD:a=>{const d=num(a[1]);if(d===0)err('#DIV/0!');const n=num(a[0]);return n-d*Math.floor(n/d)},
+    INT:a=>Math.floor(num(a[0])),TRUNC:a=>{const m=10**(a.length>1?num(a[1]):0);return Math.trunc(num(a[0])*m)/m},
+    POWER:a=>num(a[0])**num(a[1]),SQRT:a=>{const n=num(a[0]);if(n<0)err('#NUM!');return Math.sqrt(n)},
+    ROUNDUP:a=>{const m=10**(a.length>1?num(a[1]):0),n=num(a[0]);return Math.sign(n)*Math.ceil(Math.abs(n)*m-1e-9)/m},
+    ROUNDDOWN:a=>{const m=10**(a.length>1?num(a[1]):0),n=num(a[0]);return Math.sign(n)*Math.floor(Math.abs(n)*m+1e-9)/m},
+    PRODUCT:a=>nums(a).reduce((x,y)=>x*y,1),
+    COUNTBLANK:a=>flat(a[0]).filter(v=>v===''||v===undefined).length,
+    LARGE:a=>{const v=flat(a[0]).filter(x=>typeof x==='number').sort((x,y)=>y-x),k=num(a[1]);if(k<1||k>v.length)err('#NUM!');return v[k-1]},
+    SMALL:a=>{const v=flat(a[0]).filter(x=>typeof x==='number').sort((x,y)=>x-y),k=num(a[1]);if(k<1||k>v.length)err('#NUM!');return v[k-1]},
+    ISNUMBER:a=>typeof scalar(a[0])==='number',ISTEXT:a=>{const v=scalar(a[0]);return typeof v==='string'&&v!==''},ISBLANK:a=>scalar(a[0])==='',
+    CHOOSE:a=>{const k=num(a[0]);if(k<1||k>=a.length)err('#VALUE!');return scalar(a[k])},
+    REPT:a=>{const n=num(a[1]);if(n<0||n*str(a[0]).length>5000)err('#VALUE!');return str(a[0]).repeat(n)},
+    VALUE:a=>{const t=str(a[0]).replace(/,/g,'').trim();if(t===''||isNaN(Number(t)))err('#VALUE!');return Number(t)},
+    EXACT:a=>str(a[0])===str(a[1]),
+    TODAY:()=>Math.floor((Date.now()+19800000)/864e5)+25569,NOW:()=>(Date.now()+19800000)/864e5+25569,
+    TEXT:a=>{const v=scalar(a[0]),f=str(a[1]);const ser=n=>new Date(Math.round((n-25569)*864e5));
+      if(/[dmy]/i.test(f)&&!/^[#0.,%]+$/.test(f)){const n=num(v),d=ser(n),M=['January','February','March','April','May','June','July','August','September','October','November','December'],D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const p=x=>String(x).padStart(2,'0');
+        return f.replace(/yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d/gi,t=>{switch(t.toLowerCase()){case 'yyyy':return d.getUTCFullYear();case 'yy':return String(d.getUTCFullYear()).slice(2);case 'mmmm':return M[d.getUTCMonth()];case 'mmm':return M[d.getUTCMonth()].slice(0,3);case 'mm':return p(d.getUTCMonth()+1);case 'm':return d.getUTCMonth()+1;case 'dddd':return D[d.getUTCDay()];case 'ddd':return D[d.getUTCDay()].slice(0,3);case 'dd':return p(d.getUTCDate());default:return d.getUTCDate()}})}
+      let n=num(v);const pct=f.includes('%');if(pct)n*=100;const dec=(f.split('.')[1]||'').replace(/[^0#]/g,'').length,com=f.includes(',');let t=Math.abs(n).toFixed(dec);if(com){const [i,fr]=t.split('.');t=i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fr?'.'+fr:'')}
+      const z=(f.match(/^[^.]*/)[0].match(/0/g)||[]).length;const ip=t.split('.')[0];if(ip.replace(/,/g,'').length<z)t=t.replace(ip,ip.padStart(z,'0'));return (n<0?'-':'')+t+(pct?'%':'')},
+COLUMNS:a=>rowsOf(a[0])[0].length,
     SEARCH:a=>{const i=str(a[1]).toLowerCase().indexOf(str(a[0]).toLowerCase(),(a.length>2?num(a[2]):1)-1);if(i<0)err('#VALUE!');return i+1},
     PMT:a=>{const r=num(a[0]),n=num(a[1]),pv=num(a[2]),fv=a.length>3?num(a[3]):0;if(!n)err('#NUM!');if(r===0)return -(pv+fv)/n;const k=(1+r)**n;return -(r*(pv*k+fv))/(k-1)},
     SEQUENCE:a=>{const R=num(a[0]),C=a.length>1?num(a[1]):1,s=a.length>2?num(a[2]):1,t=a.length>3?num(a[3]):1;if(R<1||C<1||R*C>2000)err('#VALUE!');const rows=[];let v=s;for(let i=0;i<R;i++){const row=[];for(let j=0;j<C;j++){row.push(v);v+=t}rows.push(row)}return {rows}},
@@ -540,16 +562,17 @@ function makeEngine(grid){
           const h=n.args[3]?num(ev(n.args[3])):(b.k==='range'?+b.b.slice(1)-+b.a.slice(1)+1:1),w=n.args[4]?num(ev(n.args[4])):(b.k==='range'?colN(b.b[0])-colN(b.a[0])+1:1);if(h<1||w<1)err('#REF!');
           return h===1&&w===1?cell(addr(c0,r0)):range(addr(c0,r0),addr(c0+w-1,r0+h-1))}
         if(n.n==='IFS'){for(let i=0;i<n.args.length;i+=2)if(bool(ev(n.args[i])))return ev(n.args[i+1]);err('#N/A')}
+        if(n.n==='ISERROR'||n.n==='ISNA'||n.n==='ISERR'){try{ev(n.args[0]);return false}catch(e){if(e.code==='#SYNTAX!'||e.code==='#NAME?')throw e;return n.n==='ISNA'?e.code==='#N/A':n.n==='ISERR'?e.code!=='#N/A':true}}
         if(n.n==='IFERROR'){try{return scalar(ev(n.args[0]))}catch(e){if(e.code==='#SYNTAX!'||e.code==='#NAME?')throw e;return ev(n.args[1])}}
         if(!Object.prototype.hasOwnProperty.call(F,n.n))err('#NAME?');
-        if(!n.args.length)err('#VALUE!');
+        if(!n.args.length&&n.n!=='TODAY'&&n.n!=='NOW')err('#VALUE!');
         return F[n.n](n.args.map(ev));
       }
     }
   }
   return (formula,steps)=>{
     trace=steps||null;
-    try{env={};const v=ev(parse(lex(formula.replace(/^\s*=/,'').replace(/[“”]/g,'"'))));
+    try{env={};const v=ev(parse(lex(pre(formula.replace(/^\s*=/,'').replace(/[“”]/g,'"')))));
       if(v&&v.rows&&(v.rows.length>1||v.rows[0].length>1))return {value:v.rows.map(r=>r.map(show1).join(', ')).join(' | '),spill:v.rows};
       return {value:scalar(v)}}
     catch(e){return {error:e.code||'#VALUE!'}}
