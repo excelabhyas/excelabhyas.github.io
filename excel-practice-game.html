@@ -425,6 +425,7 @@ function makeEngine(grid){
   function crit(c){
     c=scalar(c);const m=typeof c==='string'?c.match(/^(<>|<=|>=|=|<|>)(.*)$/):null;
     const op=m?m[1]:'=';let x=m?m[2]:c;if(typeof x==='string'&&x!==''&&!isNaN(+x))x=+x;
+    if((op==='='||op==='<>')&&typeof x==='string'&&/[*?]/.test(x)){const re=new RegExp('^'+x.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i');return v=>{const t=re.test(String(v));return op==='='?t:!t}}
     return v=>{if(op==='=')return eq(v,x);if(op==='<>')return !eq(v,x);
       if(typeof v!==typeof x||v==='')return false;
       return op==='<'?v<x:op==='>'?v>x:op==='<='?v<=x:v>=x};
